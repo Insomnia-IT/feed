@@ -5,6 +5,7 @@ import { useSync } from 'request';
 import { API_DOMAIN } from 'config';
 import { db } from 'db';
 import { useGetStat } from 'request/use-get-stat';
+import { useUtcDate } from 'shared/hooks/use-utc-date';
 
 interface IAppContext {
     appError: string | null;
@@ -55,7 +56,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const { error: syncError, fetching: syncFetching, send: syncSend } = useSync(API_DOMAIN, pin, setAuth);
     const { send: statSend } = useGetStat(API_DOMAIN, pin, setAuth);
 
-    const currentDate = new Date().toISOString().slice(0, 10);
+    const currentDate = useUtcDate();
 
     const doStat = useCallback(
         async (currentDate: string): Promise<void> => {
