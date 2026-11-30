@@ -407,7 +407,9 @@ class VolunteerSerializer(SortArrivalsMixin, serializers.ModelSerializer):
         relation_map = {
             'status': models.Status,
             'arrival_transport': models.Transport,
-            'departure_transport': models.Transport
+            'departure_transport': models.Transport,
+            'team': models.Direction,
+            'role': models.VolunteerRole,
         }
 
         for field, model in relation_map.items():
