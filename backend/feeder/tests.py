@@ -6,6 +6,7 @@ from django.test import TestCase
 from feeder import models
 from feeder.serializers import RetrieveVolunteerSerializer, VolunteerSerializer
 from feeder.sync_serializers import ArrivalHistoryDataSerializer
+from history.models import History
 
 
 class ArrivalTeamRoleTests(TestCase):
@@ -86,6 +87,15 @@ class ArrivalTeamRoleTests(TestCase):
         self.assertTrue(serializer.is_valid(), serializer.errors)
         self.assertEqual(serializer.validated_data["team"], self.direction)
         self.assertEqual(serializer.validated_data["role"], self.role)
+
+        synced_arrival = serializer.save()
+        history = History.objects.get(
+            object_name="arrival",
+            status=History.STATUS_CREATE,
+            data__id=str(synced_arrival.id),
+        )
+        self.assertEqual(history.data["team"], str(self.direction.pk))
+        self.assertEqual(history.data["role"], self.role.pk)
 
         self.arrival.status = self.status
         self.arrival.arrival_transport = self.transport
