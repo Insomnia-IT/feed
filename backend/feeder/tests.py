@@ -1,4 +1,5 @@
 from datetime import date
+from types import SimpleNamespace
 from uuid import uuid4
 
 from django.test import TestCase
@@ -53,6 +54,25 @@ class ArrivalTeamRoleTests(TestCase):
         self.assertEqual(prepared["role"], self.role)
         self.assertNotIn("team", serializer._prepare_arrival_data({}))
         self.assertNotIn("role", serializer._prepare_arrival_data({}))
+
+    def test_arrival_history_serializes_team_and_role_foreign_keys(self):
+        serializer = VolunteerSerializer(context={
+            "request": SimpleNamespace(user=SimpleNamespace(uuid="test-user")),
+        })
+
+        serializer._process_arrivals(self.volunteer, [{
+            "id": str(self.arrival.id),
+            "team": str(self.direction.pk),
+            "role": self.role.pk,
+        }])
+
+        history = History.objects.get(
+            object_name="arrival",
+            status=History.STATUS_UPDATE,
+            data__id=str(self.arrival.id),
+        )
+        self.assertEqual(history.data["team"], str(self.direction.pk))
+        self.assertEqual(history.data["role"], self.role.pk)
 
     def test_sync_accepts_legacy_arrivals_without_team_and_role(self):
         serializer = ArrivalHistoryDataSerializer(data=self._sync_payload())
