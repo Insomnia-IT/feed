@@ -45,7 +45,7 @@ class PersonAdmin(admin.ModelAdmin):
 
 class ArrivalAdmin(admin.ModelAdmin):
     list_display = (
-        "volunteer", "status", "arrival_date", "arrival_registered", "arrival_transport",
+        "volunteer", "status", "team", "role", "arrival_date", "arrival_registered", "arrival_transport",
         "departure_date", "departure_registered", "departure_transport"
     )
     search_fields = (

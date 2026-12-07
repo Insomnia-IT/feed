@@ -204,6 +204,32 @@ components:
             - LEFT
             - COMPLETE
             - JOINED
+        team:
+          type: string
+          format: uuid
+          nullable: true
+        role:
+          type: string
+          nullable: true
+          enum:
+            - ORGANIZER
+            - CAMP_LEAD
+            - VICE
+            - TEAM_LEAD
+            - VOLUNTEER
+            - CAMP_GUY
+            - FELLOW
+            - CONTRACTOR
+            - MEDIC
+            - ANIMATOR
+            - LECTOR
+            - ARTIST
+            - VIP
+            - PRESS
+            - ART_FELLOW
+            - MASTER
+            - MERCHANT
+            - LOCALS
         arrival_date:
           type: string
           format: date
