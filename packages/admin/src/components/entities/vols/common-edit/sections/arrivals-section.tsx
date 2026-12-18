@@ -66,16 +66,12 @@ export const ArrivalsSection = ({
     statusesOptions,
     transportsOptions,
     teamOptions,
-    teamOptionsLoading,
-    onTeamSearch,
     roleOptions,
     roleOptionsLoading
 }: {
     statusesOptions: { label: string; value: string }[];
     transportsOptions: { label: string; value: string }[];
     teamOptions: TeamSelectOption[];
-    teamOptionsLoading: boolean;
-    onTeamSearch?: SelectProps['onSearch'];
     roleOptions: NonNullable<SelectProps['options']>;
     roleOptionsLoading: boolean;
 }) => {
@@ -198,25 +194,17 @@ export const ArrivalsSection = ({
             <Form.List name="arrivals">
                 {(arrivalFields, { add, remove }) => {
                     // Новый заезд получает статус "Планируется" и первую роль из HR-info.
-                    // Команда берётся из предыдущего заезда,
-                    // а если она там не задана, то из первого направления волонтёра.
+                    // Команда берётся из предыдущего заезда.
                     const addArrival = () => {
                         const existingArrivals = (form.getFieldValue('arrivals') ?? []) as {
                             team?: string | null;
                         }[];
-                        const directions = form.getFieldValue('directions') as
-                            | Array<string | { id: string }>
-                            | undefined;
                         const previousArrival = existingArrivals[existingArrivals.length - 1];
-                        const firstDirection = directions?.[0];
-                        const firstDirectionId =
-                            typeof firstDirection === 'string' ? firstDirection : (firstDirection?.id ?? null);
-                        const defaultTeam = previousArrival?.team ?? firstDirectionId;
 
                         add({
                             id: uuidv4(),
                             status: 'PLANNED',
-                            team: defaultTeam,
+                            team: previousArrival?.team ?? null,
                             role: mainRole ?? null,
                             arrival_transport: 'UNDEFINED',
                             departure_transport: 'UNDEFINED'
@@ -258,8 +246,6 @@ export const ArrivalsSection = ({
                                                 statusesOptions={statusesOptionsNew}
                                                 transportsOptions={transportsOptions}
                                                 teamOptions={teamOptions}
-                                                teamOptionsLoading={teamOptionsLoading}
-                                                onTeamSearch={onTeamSearch}
                                                 roleOptions={roleOptions}
                                                 roleOptionsLoading={roleOptionsLoading}
                                                 activeFromValidationRules={activeFromValidationRules}
@@ -285,8 +271,6 @@ function ArrivalItem({
     statusesOptions,
     transportsOptions,
     teamOptions,
-    teamOptionsLoading,
-    onTeamSearch,
     roleOptions,
     roleOptionsLoading,
     activeFromValidationRules,
@@ -298,8 +282,6 @@ function ArrivalItem({
     statusesOptions: StatusItem[];
     transportsOptions: { label: string; value: string }[];
     teamOptions: TeamSelectOption[];
-    teamOptionsLoading: boolean;
-    onTeamSearch?: SelectProps['onSearch'];
     roleOptions: RoleSelectOption[];
     roleOptionsLoading: boolean;
     activeFromValidationRules: (index: number) => Array<
@@ -426,33 +408,14 @@ function ArrivalItem({
     );
 
     const teamField = (
-        <Form.Item
-            className={styles.arrivalDetailField}
-            label="Команда"
-            name={[index, 'team']}
-            normalize={(value) => value ?? null}
-        >
-            <Select
-                allowClear
-                showSearch
-                filterOption={false}
-                autoClearSearchValue
-                options={teamOptions}
-                loading={teamOptionsLoading}
-                onSearch={onTeamSearch}
-                onDropdownVisibleChange={() => onTeamSearch?.('')}
-            />
+        <Form.Item className={styles.arrivalDetailField} label="Команда" name={[index, 'team']} rules={Rules.required}>
+            <Select options={teamOptions} />
         </Form.Item>
     );
 
     const roleField = (
-        <Form.Item
-            className={styles.arrivalDetailField}
-            label="Роль"
-            name={[index, 'role']}
-            normalize={(value) => value ?? null}
-        >
-            <Select allowClear options={roleOptions} loading={roleOptionsLoading} />
+        <Form.Item className={styles.arrivalDetailField} label="Роль" name={[index, 'role']} rules={Rules.required}>
+            <Select options={roleOptions} loading={roleOptionsLoading} />
         </Form.Item>
     );
 

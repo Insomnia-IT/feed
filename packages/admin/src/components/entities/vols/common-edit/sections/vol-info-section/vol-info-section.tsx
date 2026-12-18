@@ -19,9 +19,7 @@ interface IProps {
     denyBadgeEdit: boolean;
     canEditGroupBadge: boolean;
     groupBadgeOptions: { label: string; value: string | number }[];
-    directionsOptions: NonNullable<SelectProps['options']>;
-    directionsLoading: boolean;
-    onDirectionsSearch?: SelectProps['onSearch'];
+    directionsProp: SelectProps;
     person: PersonEntity | null;
 }
 
@@ -29,9 +27,7 @@ export const VolInfoSection = ({
     denyBadgeEdit,
     canEditGroupBadge,
     groupBadgeOptions,
-    directionsOptions,
-    directionsLoading,
-    onDirectionsSearch,
+    directionsProp,
     person
 }: IProps) => {
     const form = Form.useFormInstance();
@@ -45,10 +41,10 @@ export const VolInfoSection = ({
     const directionsValue = Form.useWatch('directions', form);
     const allowEmptyDirections = ALLOW_EMPTY_DIRECTIONS_ROLES.has(mainRole);
     const allowRoleEdit = useCanAccess({ action: 'role_edit', resource: 'volunteers' });
-    const onDirectionsDropdownVisibleChange = useCallback(() => {
-        onDirectionsSearch?.('');
-    }, [onDirectionsSearch]);
-    const shouldHideDirectionTags = (directionsValue?.length ?? 0) > 0 && directionsOptions.length === 0;
+    const onDirectionsOpenChange = useCallback(() => {
+        directionsProp.onSearch?.('');
+    }, [directionsProp.onSearch]);
+    const shouldHideDirectionTags = (directionsValue?.length ?? 0) > 0 && (directionsProp.options?.length ?? 0) === 0;
 
     useLayoutEffect(() => {
         if (!showSectionPhoto) {
@@ -152,13 +148,10 @@ export const VolInfoSection = ({
                                         <Select
                                             mode="multiple"
                                             disabled={!allowRoleEdit && !!person}
-                                            options={directionsOptions}
-                                            loading={shouldHideDirectionTags || directionsLoading}
-                                            showSearch
-                                            filterOption={false}
+                                            {...directionsProp}
+                                            loading={shouldHideDirectionTags || directionsProp.loading}
                                             autoClearSearchValue
-                                            onDropdownVisibleChange={onDirectionsDropdownVisibleChange}
-                                            onSearch={onDirectionsSearch}
+                                            onOpenChange={onDirectionsOpenChange}
                                             maxTagCount={shouldHideDirectionTags ? 0 : undefined}
                                             maxTagPlaceholder={shouldHideDirectionTags ? 'Загрузка...' : undefined}
                                         />

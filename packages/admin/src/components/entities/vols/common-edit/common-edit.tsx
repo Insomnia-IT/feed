@@ -187,27 +187,8 @@ export const CommonEdit = () => {
                         denyBadgeEdit={denyBadgeEdit}
                         canEditGroupBadge={canEditGroupBadge}
                         groupBadgeOptions={groupBadgeOptions}
-                        directionsOptions={directionsSelectProps.options ?? []}
-                        directionsLoading={directionsSelectProps.loading ?? false}
-                        onDirectionsSearch={directionsSelectProps.onSearch}
+                        directionsProp={directionsSelectProps}
                         person={person}
-                    />
-                </section>
-                <section id="section4badge" className={styles.formSection}>
-                    <BadgeSection
-                        canFullEditing={canFullEditing}
-                        isCreationProcess={isCreationProcess}
-                        denyBadgeEdit={denyBadgeEdit}
-                        handleQRChange={handleQRChange}
-                    />
-                </section>
-                <section id="section3" className={styles.formSection}>
-                    <HrInfoSection
-                        canFullEditing={canFullEditing}
-                        denyBadgeEdit={denyBadgeEdit}
-                        person={person}
-                        roleOptions={volunteerRoleOptions}
-                        roleOptionsLoading={volunteerRolesResult.isLoading}
                     />
                 </section>
                 <section id="section2" className={`${styles.formSection} ${styles.formSectionWithSeparatorAction}`}>
@@ -215,8 +196,6 @@ export const CommonEdit = () => {
                         statusesOptions={statusesOptions}
                         transportsOptions={transportsOptions}
                         teamOptions={directionsSelectProps.options ?? []}
-                        teamOptionsLoading={directionsSelectProps.loading ?? false}
-                        onTeamSearch={directionsSelectProps.onSearch}
                         roleOptions={volunteerRoleOptions}
                         roleOptionsLoading={volunteerRolesResult.isLoading}
                     />
@@ -227,6 +206,17 @@ export const CommonEdit = () => {
                         denyFeedTypeEdit={denyFeedTypeEdit}
                         kitchenOptions={kitchenOptions}
                         feedTypes={feedTypesResult.data ?? []}
+                    />
+                </section>
+                <section id="section3" className={styles.formSection}>
+                    <HrInfoSection canFullEditing={canFullEditing} denyBadgeEdit={denyBadgeEdit} person={person} />
+                </section>
+                <section id="section4badge" className={styles.formSection}>
+                    <BadgeSection
+                        canFullEditing={canFullEditing}
+                        isCreationProcess={isCreationProcess}
+                        denyBadgeEdit={denyBadgeEdit}
+                        handleQRChange={handleQRChange}
                     />
                 </section>
                 <section id="section4" className={styles.formSection}>
