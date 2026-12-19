@@ -7,6 +7,7 @@ import { Rules } from 'components/form';
 import { MobileDateDrawer } from 'shared/components/mobile-date-drawer/mobile-date-drawer';
 import { formDateFormat } from 'shared/lib';
 import { useScreen } from 'shared/providers';
+import { filterSelectLabelMatches } from '../../vol-list/filters/filter-select-search';
 
 import styles from '../../common.module.css';
 import useCanAccess from '../../use-can-access';
@@ -409,13 +410,19 @@ function ArrivalItem({
 
     const teamField = (
         <Form.Item className={styles.arrivalDetailField} label="Команда" name={[index, 'team']} rules={Rules.required}>
-            <Select options={teamOptions} />
+            <Select options={teamOptions} showSearch optionFilterProp="label" filterOption={filterSelectLabelMatches} />
         </Form.Item>
     );
 
     const roleField = (
         <Form.Item className={styles.arrivalDetailField} label="Роль" name={[index, 'role']} rules={Rules.required}>
-            <Select options={roleOptions} loading={roleOptionsLoading} />
+            <Select
+                options={roleOptions}
+                loading={roleOptionsLoading}
+                showSearch
+                optionFilterProp="label"
+                filterOption={filterSelectLabelMatches}
+            />
         </Form.Item>
     );
 
