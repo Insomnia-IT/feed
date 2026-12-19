@@ -19,8 +19,6 @@ import {
 } from 'shared/helpers/volunteer-status';
 
 type StatusItem = { label: ReactNode; value: string; disabled?: boolean };
-type TeamSelectOption = NonNullable<SelectProps['options']>[number];
-type RoleSelectOption = NonNullable<SelectProps['options']>[number];
 
 type ArrivalDateInterval = {
     arrival_date?: string;
@@ -66,15 +64,13 @@ const hasArrivalOverlap = (targetArrival: ArrivalDateInterval, otherArrivals: Ar
 export const ArrivalsSection = ({
     statusesOptions,
     transportsOptions,
-    teamOptions,
-    roleOptions,
-    roleOptionsLoading
+    teamSelectProps,
+    roleSelectProps
 }: {
     statusesOptions: { label: string; value: string }[];
     transportsOptions: { label: string; value: string }[];
-    teamOptions: TeamSelectOption[];
-    roleOptions: NonNullable<SelectProps['options']>;
-    roleOptionsLoading: boolean;
+    teamSelectProps: SelectProps;
+    roleSelectProps: SelectProps;
 }) => {
     const form = Form.useFormInstance();
     const arrivalsValue = Form.useWatch('arrivals', form);
@@ -246,9 +242,8 @@ export const ArrivalsSection = ({
                                                 isSingle={isSingleArrival}
                                                 statusesOptions={statusesOptionsNew}
                                                 transportsOptions={transportsOptions}
-                                                teamOptions={teamOptions}
-                                                roleOptions={roleOptions}
-                                                roleOptionsLoading={roleOptionsLoading}
+                                                teamSelectProps={teamSelectProps}
+                                                roleSelectProps={roleSelectProps}
                                                 activeFromValidationRules={activeFromValidationRules}
                                                 activeToValidationRules={activeToValidationRules}
                                             />
@@ -271,9 +266,8 @@ function ArrivalItem({
     remove,
     statusesOptions,
     transportsOptions,
-    teamOptions,
-    roleOptions,
-    roleOptionsLoading,
+    teamSelectProps,
+    roleSelectProps,
     activeFromValidationRules,
     activeToValidationRules
 }: {
@@ -282,9 +276,8 @@ function ArrivalItem({
     remove: (index: number) => void;
     statusesOptions: StatusItem[];
     transportsOptions: { label: string; value: string }[];
-    teamOptions: TeamSelectOption[];
-    roleOptions: RoleSelectOption[];
-    roleOptionsLoading: boolean;
+    teamSelectProps: SelectProps;
+    roleSelectProps: SelectProps;
     activeFromValidationRules: (index: number) => Array<
         | { required: boolean }
         | {
@@ -410,19 +403,13 @@ function ArrivalItem({
 
     const teamField = (
         <Form.Item className={styles.arrivalDetailField} label="Команда" name={[index, 'team']} rules={Rules.required}>
-            <Select options={teamOptions} showSearch optionFilterProp="label" filterOption={filterSelectLabelMatches} />
+            <Select {...teamSelectProps} showSearch optionFilterProp="label" filterOption={filterSelectLabelMatches} />
         </Form.Item>
     );
 
     const roleField = (
         <Form.Item className={styles.arrivalDetailField} label="Роль" name={[index, 'role']} rules={Rules.required}>
-            <Select
-                options={roleOptions}
-                loading={roleOptionsLoading}
-                showSearch
-                optionFilterProp="label"
-                filterOption={filterSelectLabelMatches}
-            />
+            <Select {...roleSelectProps} showSearch optionFilterProp="label" filterOption={filterSelectLabelMatches} />
         </Form.Item>
     );
 

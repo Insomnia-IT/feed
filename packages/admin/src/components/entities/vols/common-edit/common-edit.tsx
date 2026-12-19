@@ -135,6 +135,13 @@ export const CommonEdit = () => {
                 .sort((left, right) => String(left.label).localeCompare(String(right.label), 'ru')),
         [volunteerRolesResult.data]
     );
+    const roleSelectProps = useMemo<SelectProps>(
+        () => ({
+            options: volunteerRoleOptions,
+            loading: volunteerRolesResult.isLoading
+        }),
+        [volunteerRoleOptions, volunteerRolesResult.isLoading]
+    );
     const { options: transportsOptions } = useSelect<TransportEntity>({ resource: 'transports', optionLabel: 'name' });
     const { options: statusesOptions } = useSelect<StatusEntity>({
         resource: 'statuses',
@@ -195,9 +202,8 @@ export const CommonEdit = () => {
                     <ArrivalsSection
                         statusesOptions={statusesOptions}
                         transportsOptions={transportsOptions}
-                        teamOptions={directionsSelectProps.options ?? []}
-                        roleOptions={volunteerRoleOptions}
-                        roleOptionsLoading={volunteerRolesResult.isLoading}
+                        teamSelectProps={directionsSelectProps}
+                        roleSelectProps={roleSelectProps}
                     />
                 </section>
                 <section id="section2feed" className={styles.formSection}>
