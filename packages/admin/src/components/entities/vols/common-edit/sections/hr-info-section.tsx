@@ -10,20 +10,18 @@ import styles from '../../common.module.css';
 export const HrInfoSection = ({
     canFullEditing,
     denyBadgeEdit,
-    roleOptions,
-    roleOptionsLoading
+    roleSelectProps
 }: {
     canFullEditing: boolean;
     denyBadgeEdit: boolean;
     person: PersonEntity | null;
-    roleOptions: NonNullable<SelectProps['options']>;
-    roleOptionsLoading: boolean;
+    roleSelectProps: SelectProps;
 }) => {
     const form = Form.useFormInstance();
 
     const { canEditRole, roleOptions: visibleRoleOptions } = useVolunteerRoleEdit({
         form,
-        roleOptions
+        roleOptions: roleSelectProps.options ?? []
     });
 
     const { selectProps: accessRoleselectProps } = useSelect<AccessRoleEntity>({
@@ -45,7 +43,7 @@ export const HrInfoSection = ({
             </div>
             <div className={styles.fieldsGrid3}>
                 <Form.Item className={styles.fieldsGrid3Field} label="Роль" name="main_role" rules={Rules.required}>
-                    <Select options={visibleRoleOptions} loading={roleOptionsLoading} disabled={!canEditRole} />
+                    <Select {...rolesSelectProps} options={visibleRoleOptions} disabled={!canEditRole} />
                 </Form.Item>
                 <Form.Item className={styles.fieldsGrid3Field} label="Право доступа" name="access_role">
                     <Select

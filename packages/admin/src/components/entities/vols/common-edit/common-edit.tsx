@@ -215,7 +215,12 @@ export const CommonEdit = () => {
                     />
                 </section>
                 <section id="section3" className={styles.formSection}>
-                    <HrInfoSection canFullEditing={canFullEditing} denyBadgeEdit={denyBadgeEdit} person={person} />
+                    <HrInfoSection
+                        canFullEditing={canFullEditing}
+                        denyBadgeEdit={denyBadgeEdit}
+                        person={person}
+                        roleSelectProps={roleSelectProps}
+                    />
                 </section>
                 <section id="section4badge" className={styles.formSection}>
                     <BadgeSection
