@@ -1,13 +1,11 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
-import { Form, Input, Select, Tooltip, Row, Col, Checkbox } from 'antd';
+import { Form, Input, Select, Tooltip, Row, Col, Checkbox, type SelectProps } from 'antd';
 import { InfoCircleOutlined } from '@ant-design/icons';
-import { useSelect } from '@refinedev/antd';
 
 import { Rules } from 'components/form';
 import { useScreen } from 'shared/providers';
 import useCanAccess from 'components/entities/vols/use-can-access';
-import useVisibleDirections from 'components/entities/vols/use-visible-directions';
-import type { DirectionEntity, PersonEntity } from 'interfaces';
+import type { PersonEntity } from 'interfaces';
 import commonStyles from '../../../common.module.css';
 import styles from './vol-info-section.module.css';
 import { measureVolunteerPhotoFieldLayout, type VolunteerPhotoFieldLayout } from './measure-volunteer-photo-layout';
@@ -21,10 +19,17 @@ interface IProps {
     denyBadgeEdit: boolean;
     canEditGroupBadge: boolean;
     groupBadgeOptions: { label: string; value: string | number }[];
+    directionsProp: SelectProps;
     person: PersonEntity | null;
 }
 
-export const VolInfoSection = ({ denyBadgeEdit, canEditGroupBadge, groupBadgeOptions, person }: IProps) => {
+export const VolInfoSection = ({
+    denyBadgeEdit,
+    canEditGroupBadge,
+    groupBadgeOptions,
+    directionsProp,
+    person
+}: IProps) => {
     const form = Form.useFormInstance();
     const { breakpoint } = useScreen();
     const fieldsRef = useRef<HTMLDivElement>(null);
@@ -36,30 +41,10 @@ export const VolInfoSection = ({ denyBadgeEdit, canEditGroupBadge, groupBadgeOpt
     const directionsValue = Form.useWatch('directions', form);
     const allowEmptyDirections = ALLOW_EMPTY_DIRECTIONS_ROLES.has(mainRole);
     const allowRoleEdit = useCanAccess({ action: 'role_edit', resource: 'volunteers' });
-    const visibleDirections = useVisibleDirections();
-
-    const { selectProps: directionsSelectProps } = useSelect<DirectionEntity>({
-        resource: 'directions',
-        optionLabel: 'name',
-        optionValue: 'id',
-        pagination: { mode: 'off' },
-        filters: visibleDirections?.length
-            ? [
-                  {
-                      field: 'id',
-                      operator: 'in',
-                      value: visibleDirections
-                  }
-              ]
-            : []
-    });
-    const directionsOnSearch = directionsSelectProps.onSearch;
-
-    const onDirectionsDropdownVisibleChange = useCallback(() => {
-        directionsOnSearch?.('');
-    }, [directionsOnSearch]);
-    const shouldHideDirectionTags =
-        (directionsValue?.length ?? 0) > 0 && (directionsSelectProps.options?.length ?? 0) === 0;
+    const onDirectionsOpenChange = useCallback(() => {
+        directionsProp.onSearch?.('');
+    }, [directionsProp.onSearch]);
+    const shouldHideDirectionTags = (directionsValue?.length ?? 0) > 0 && (directionsProp.options?.length ?? 0) === 0;
 
     useLayoutEffect(() => {
         if (!showSectionPhoto) {
@@ -163,10 +148,10 @@ export const VolInfoSection = ({ denyBadgeEdit, canEditGroupBadge, groupBadgeOpt
                                         <Select
                                             mode="multiple"
                                             disabled={!allowRoleEdit && !!person}
-                                            {...directionsSelectProps}
+                                            {...directionsProp}
+                                            loading={shouldHideDirectionTags || directionsProp.loading}
                                             autoClearSearchValue
-                                            onDropdownVisibleChange={onDirectionsDropdownVisibleChange}
-                                            loading={shouldHideDirectionTags || directionsSelectProps.loading}
+                                            onOpenChange={onDirectionsOpenChange}
                                             maxTagCount={shouldHideDirectionTags ? 0 : undefined}
                                             maxTagPlaceholder={shouldHideDirectionTags ? 'Загрузка...' : undefined}
                                         />

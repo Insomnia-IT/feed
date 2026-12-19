@@ -1,16 +1,20 @@
-import { Form, Modal } from 'antd';
+import { Form, Modal, type SelectProps } from 'antd';
+import { useSelect as useAntdSelect } from '@refinedev/antd';
 import { useList, useSelect } from '@refinedev/core';
-import { type ChangeEvent, useEffect, useState } from 'react';
+import { type ChangeEvent, useEffect, useMemo, useState } from 'react';
 
 import type {
     FeedTypeEntity,
     GenderEntity,
     GroupBadgeEntity,
     KitchenEntity,
+    DirectionEntity,
     StatusEntity,
-    TransportEntity
+    TransportEntity,
+    VolunteerRoleEntity
 } from 'interfaces';
 import useCanAccess from '../use-can-access';
+import useVisibleDirections from '../use-visible-directions';
 import { useQrDuplicationCheck } from './hooks';
 import {
     AdditionalSection,
@@ -101,6 +105,43 @@ export const CommonEdit = () => {
         optionValue: 'id',
         pagination: { mode: 'off' }
     });
+    const visibleDirections = useVisibleDirections();
+    const { selectProps: directionsSelectProps } = useAntdSelect<DirectionEntity>({
+        resource: 'directions',
+        optionLabel: 'name',
+        optionValue: 'id',
+        pagination: { mode: 'off' },
+        filters: visibleDirections?.length
+            ? [
+                  {
+                      field: 'id',
+                      operator: 'in',
+                      value: visibleDirections
+                  }
+              ]
+            : []
+    });
+    const { result: volunteerRolesResult } = useList<VolunteerRoleEntity>({
+        resource: 'volunteer-roles',
+        pagination: { mode: 'off' }
+    });
+    const volunteerRoleOptions = useMemo<NonNullable<SelectProps['options']>>(
+        () =>
+            (volunteerRolesResult.data ?? [])
+                .map(({ id, name }) => ({
+                    value: id,
+                    label: name
+                }))
+                .sort((left, right) => String(left.label).localeCompare(String(right.label), 'ru')),
+        [volunteerRolesResult.data]
+    );
+    const roleSelectProps = useMemo<SelectProps>(
+        () => ({
+            options: volunteerRoleOptions,
+            loading: volunteerRolesResult.isLoading
+        }),
+        [volunteerRoleOptions, volunteerRolesResult.isLoading]
+    );
     const { options: transportsOptions } = useSelect<TransportEntity>({ resource: 'transports', optionLabel: 'name' });
     const { options: statusesOptions } = useSelect<StatusEntity>({
         resource: 'statuses',
@@ -153,11 +194,17 @@ export const CommonEdit = () => {
                         denyBadgeEdit={denyBadgeEdit}
                         canEditGroupBadge={canEditGroupBadge}
                         groupBadgeOptions={groupBadgeOptions}
+                        directionsProp={directionsSelectProps}
                         person={person}
                     />
                 </section>
                 <section id="section2" className={`${styles.formSection} ${styles.formSectionWithSeparatorAction}`}>
-                    <ArrivalsSection statusesOptions={statusesOptions} transportsOptions={transportsOptions} />
+                    <ArrivalsSection
+                        statusesOptions={statusesOptions}
+                        transportsOptions={transportsOptions}
+                        teamSelectProps={directionsSelectProps}
+                        roleSelectProps={roleSelectProps}
+                    />
                 </section>
                 <section id="section2feed" className={styles.formSection}>
                     <FeedingSection
@@ -168,7 +215,12 @@ export const CommonEdit = () => {
                     />
                 </section>
                 <section id="section3" className={styles.formSection}>
-                    <HrInfoSection canFullEditing={canFullEditing} denyBadgeEdit={denyBadgeEdit} person={person} />
+                    <HrInfoSection
+                        canFullEditing={canFullEditing}
+                        denyBadgeEdit={denyBadgeEdit}
+                        person={person}
+                        roleSelectProps={roleSelectProps}
+                    />
                 </section>
                 <section id="section4badge" className={styles.formSection}>
                     <BadgeSection

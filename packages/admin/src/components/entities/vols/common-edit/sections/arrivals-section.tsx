@@ -1,4 +1,4 @@
-import { DatePicker, Form, Select, Button } from 'antd';
+import { DatePicker, Form, Select, Button, type SelectProps } from 'antd';
 import { type ReactNode, useCallback, useMemo } from 'react';
 import dayjs from 'dayjs';
 import { v4 as uuidv4 } from 'uuid';
@@ -7,6 +7,7 @@ import { Rules } from 'components/form';
 import { MobileDateDrawer } from 'shared/components/mobile-date-drawer/mobile-date-drawer';
 import { formDateFormat } from 'shared/lib';
 import { useScreen } from 'shared/providers';
+import { filterSelectLabelMatches } from '../../vol-list/filters/filter-select-search';
 
 import styles from '../../common.module.css';
 import useCanAccess from '../../use-can-access';
@@ -62,13 +63,18 @@ const hasArrivalOverlap = (targetArrival: ArrivalDateInterval, otherArrivals: Ar
 
 export const ArrivalsSection = ({
     statusesOptions,
-    transportsOptions
+    transportsOptions,
+    teamSelectProps,
+    roleSelectProps
 }: {
     statusesOptions: { label: string; value: string }[];
     transportsOptions: { label: string; value: string }[];
+    teamSelectProps: SelectProps;
+    roleSelectProps: SelectProps;
 }) => {
     const form = Form.useFormInstance();
     const arrivalsValue = Form.useWatch('arrivals', form);
+    const mainRole = Form.useWatch('main_role', form);
     const arrivalCount = Array.isArray(arrivalsValue) ? arrivalsValue.length : 0;
     const showSectionTitle = arrivalCount <= 1;
 
@@ -184,9 +190,19 @@ export const ArrivalsSection = ({
             ) : null}
             <Form.List name="arrivals">
                 {(arrivalFields, { add, remove }) => {
+                    // Новый заезд получает статус "Планируется" и первую роль из HR-info.
+                    // Команда берётся из предыдущего заезда.
                     const addArrival = () => {
+                        const existingArrivals = (form.getFieldValue('arrivals') ?? []) as {
+                            team?: string | null;
+                        }[];
+                        const previousArrival = existingArrivals[existingArrivals.length - 1];
+
                         add({
                             id: uuidv4(),
+                            status: 'PLANNED',
+                            team: previousArrival?.team ?? null,
+                            role: mainRole ?? null,
                             arrival_transport: 'UNDEFINED',
                             departure_transport: 'UNDEFINED'
                         });
@@ -226,6 +242,8 @@ export const ArrivalsSection = ({
                                                 isSingle={isSingleArrival}
                                                 statusesOptions={statusesOptionsNew}
                                                 transportsOptions={transportsOptions}
+                                                teamSelectProps={teamSelectProps}
+                                                roleSelectProps={roleSelectProps}
                                                 activeFromValidationRules={activeFromValidationRules}
                                                 activeToValidationRules={activeToValidationRules}
                                             />
@@ -248,6 +266,8 @@ function ArrivalItem({
     remove,
     statusesOptions,
     transportsOptions,
+    teamSelectProps,
+    roleSelectProps,
     activeFromValidationRules,
     activeToValidationRules
 }: {
@@ -256,6 +276,8 @@ function ArrivalItem({
     remove: (index: number) => void;
     statusesOptions: StatusItem[];
     transportsOptions: { label: string; value: string }[];
+    teamSelectProps: SelectProps;
+    roleSelectProps: SelectProps;
     activeFromValidationRules: (index: number) => Array<
         | { required: boolean }
         | {
@@ -379,6 +401,18 @@ function ArrivalItem({
         </Form.Item>
     );
 
+    const teamField = (
+        <Form.Item className={styles.arrivalDetailField} label="Команда" name={[index, 'team']} rules={Rules.required}>
+            <Select {...teamSelectProps} showSearch optionFilterProp="label" filterOption={filterSelectLabelMatches} />
+        </Form.Item>
+    );
+
+    const roleField = (
+        <Form.Item className={styles.arrivalDetailField} label="Роль" name={[index, 'role']} rules={Rules.required}>
+            <Select {...roleSelectProps} showSearch optionFilterProp="label" filterOption={filterSelectLabelMatches} />
+        </Form.Item>
+    );
+
     return (
         <div className={index !== 0 ? styles.arrivalBlockDivider : undefined}>
             <div className={styles.arrivalBlock}>
@@ -397,6 +431,8 @@ function ArrivalItem({
                         {arrivalTransportField}
                         {departureDateField}
                         {departureTransportField}
+                        {teamField}
+                        {roleField}
                     </>
                 ) : (
                     <>
@@ -414,6 +450,8 @@ function ArrivalItem({
                             {departureDateField}
                             {arrivalTransportField}
                             {departureTransportField}
+                            {teamField}
+                            {roleField}
                         </div>
                     </>
                 )}
