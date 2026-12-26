@@ -403,7 +403,15 @@ function ArrivalItem({
 
     const teamField = (
         <Form.Item className={styles.arrivalDetailField} label="Команда" name={[index, 'team']} rules={Rules.required}>
-            <Select {...teamSelectProps} showSearch optionFilterProp="label" filterOption={filterSelectLabelMatches} />
+            <Select
+                {...teamSelectProps}
+                showSearch
+                optionFilterProp="label"
+                filterOption={filterSelectLabelMatches}
+                onOpenChange={(open) => {
+                    if (open) teamSelectProps.onSearch?.('');
+                }}
+            />
         </Form.Item>
     );
 
