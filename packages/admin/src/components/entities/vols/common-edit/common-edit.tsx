@@ -122,7 +122,7 @@ export const CommonEdit = () => {
             : []
     });
 
-    const { selectProps: roleSelectProps } = useVolunteerRoleEdit({
+    const { selectProps: roleSelectProps, arrivalSelectProps: arrivalRoleSelectProps } = useVolunteerRoleEdit({
         form
     });
 
@@ -187,7 +187,7 @@ export const CommonEdit = () => {
                         statusesOptions={statusesOptions}
                         transportsOptions={transportsOptions}
                         teamSelectProps={directionsSelectProps}
-                        roleSelectProps={roleSelectProps}
+                        roleSelectProps={arrivalRoleSelectProps}
                     />
                 </section>
                 <section id="section2feed" className={styles.formSection}>

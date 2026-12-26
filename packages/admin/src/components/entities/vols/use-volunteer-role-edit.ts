@@ -57,7 +57,18 @@ export const useVolunteerRoleEdit = ({ form }: { form: FormInstance }) => {
         [processedRoleOptions, volunteerRolesResult, canEditRole]
     );
 
+    const arrivalSelectProps = useMemo<SelectProps>(
+        () => ({
+            ...volunteerRolesResult,
+            options: roleOptions,
+            showSearch: true,
+            filterOption: filterSelectLabelMatches
+        }),
+        [volunteerRolesResult, roleOptions]
+    );
+
     return {
-        selectProps
+        selectProps,
+        arrivalSelectProps
     };
 };
