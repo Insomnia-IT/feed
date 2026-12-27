@@ -95,6 +95,7 @@ jobs:
             - name: ⌛ Do Testing
               env:
                   FEED_APP_HOST: https://1${{ github.event.number }}.feedapp-dev.insomniafest.ru
+                  FEED_IGNORE_HTTPS_ERRORS: '1'
                   COMPOSE_PROJECT_NAME: feed-pr-${{ github.event.number }}-tests
               run: |
                   cd tests
