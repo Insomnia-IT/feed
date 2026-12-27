@@ -287,12 +287,14 @@ export interface StatusEntity extends TimeStampedEntity {
 export interface ArrivalEntity extends TimeStampedEntity {
     id: string;
     arrival_date: string;
-    arrival_transport?: string | null;
+    arrival_transport?: TransportEntity['id'] | null;
     arrival_registered?: string | null;
     departure_date: string;
-    departure_transport?: string | null;
+    departure_transport?: TransportEntity['id'] | null;
     departure_registered?: string | null;
-    status?: string | null;
+    status?: StatusEntity['id'] | null;
+    team?: DirectionEntity['id'] | null;
+    role?: VolunteerRoleEntity['id'] | null;
     comment?: string | null;
 }
 

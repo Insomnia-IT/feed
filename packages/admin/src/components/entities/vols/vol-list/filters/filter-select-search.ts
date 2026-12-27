@@ -19,3 +19,13 @@ export const filterSelectOptionMatches = (input: string, option?: FilterListItem
 
     return optionText.includes(search);
 };
+
+export const filterSelectLabelMatches = (input: string, option?: { label?: unknown }): boolean => {
+    const search = normalizeFilterSelectText(input);
+
+    if (!search) {
+        return true;
+    }
+
+    return normalizeFilterSelectText(option?.label).includes(search);
+};

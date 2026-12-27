@@ -25,6 +25,8 @@ class Arrival(TimeMixin, CommentMixin):
     id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
     volunteer = models.ForeignKey('Volunteer', on_delete=models.CASCADE, related_name="arrivals")
     status = models.ForeignKey('Status', null=True, blank=True, on_delete=models.PROTECT)
+    team = models.ForeignKey('Direction', on_delete=models.PROTECT, null=True, blank=True)
+    role = models.ForeignKey('VolunteerRole', on_delete=models.PROTECT, null=True, blank=True)
     arrival_date = models.DateField()
     arrival_transport = models.ForeignKey('Transport', on_delete=models.PROTECT, null=True, blank=True, related_name="arrivals")
     arrival_registered = models.DateTimeField(null=True, blank=True)

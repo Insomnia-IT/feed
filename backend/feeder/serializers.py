@@ -407,7 +407,9 @@ class VolunteerSerializer(SortArrivalsMixin, serializers.ModelSerializer):
         relation_map = {
             'status': models.Status,
             'arrival_transport': models.Transport,
-            'departure_transport': models.Transport
+            'departure_transport': models.Transport,
+            'team': models.Direction,
+            'role': models.VolunteerRole,
         }
 
         for field, model in relation_map.items():
@@ -524,9 +526,7 @@ class VolunteerSerializer(SortArrivalsMixin, serializers.ModelSerializer):
             History.objects.create(**history_data)
 
     def _serialize_history_value(self, value):
-        if isinstance(value, models.Status):
-            return str(value.id)
-        if isinstance(value, models.Transport):
+        if isinstance(value, (models.Status, models.Transport, models.Direction, models.VolunteerRole)):
             return str(value.id)
         if isinstance(value, date):
             return value.isoformat()

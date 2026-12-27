@@ -1,4 +1,5 @@
 import { Form, Modal } from 'antd';
+import { useSelect as useAntdSelect } from '@refinedev/antd';
 import { useList, useSelect } from '@refinedev/core';
 import { type ChangeEvent, useEffect, useState } from 'react';
 
@@ -7,10 +8,12 @@ import type {
     GenderEntity,
     GroupBadgeEntity,
     KitchenEntity,
+    DirectionEntity,
     StatusEntity,
     TransportEntity
 } from 'interfaces';
 import useCanAccess from '../use-can-access';
+import useVisibleDirections from '../use-visible-directions';
 import { useQrDuplicationCheck } from './hooks';
 import {
     AdditionalSection,
@@ -31,6 +34,7 @@ import { NEW_API_URL } from 'const';
 import { useLocation, useParams } from 'react-router';
 import { isVolunteerActivatedStatusValue } from 'shared/helpers/volunteer-status';
 import { useVolunteerFormReadinessGate, VOLUNTEER_FORM_READINESS_GATES } from '../volunteer-form-readiness';
+import { useVolunteerRoleEdit } from '../use-volunteer-role-edit';
 
 export const CommonEdit = () => {
     const form = Form.useFormInstance();
@@ -101,6 +105,27 @@ export const CommonEdit = () => {
         optionValue: 'id',
         pagination: { mode: 'off' }
     });
+    const visibleDirections = useVisibleDirections();
+    const { selectProps: directionsSelectProps } = useAntdSelect<DirectionEntity>({
+        resource: 'directions',
+        optionLabel: 'name',
+        optionValue: 'id',
+        pagination: { mode: 'off' },
+        filters: visibleDirections?.length
+            ? [
+                  {
+                      field: 'id',
+                      operator: 'in',
+                      value: visibleDirections
+                  }
+              ]
+            : []
+    });
+
+    const { selectProps: roleSelectProps, arrivalSelectProps: arrivalRoleSelectProps } = useVolunteerRoleEdit({
+        form
+    });
+
     const { options: transportsOptions } = useSelect<TransportEntity>({ resource: 'transports', optionLabel: 'name' });
     const { options: statusesOptions } = useSelect<StatusEntity>({
         resource: 'statuses',
@@ -153,11 +178,17 @@ export const CommonEdit = () => {
                         denyBadgeEdit={denyBadgeEdit}
                         canEditGroupBadge={canEditGroupBadge}
                         groupBadgeOptions={groupBadgeOptions}
+                        directionsProps={directionsSelectProps}
                         person={person}
                     />
                 </section>
                 <section id="section2" className={`${styles.formSection} ${styles.formSectionWithSeparatorAction}`}>
-                    <ArrivalsSection statusesOptions={statusesOptions} transportsOptions={transportsOptions} />
+                    <ArrivalsSection
+                        statusesOptions={statusesOptions}
+                        transportsOptions={transportsOptions}
+                        teamSelectProps={directionsSelectProps}
+                        roleSelectProps={arrivalRoleSelectProps}
+                    />
                 </section>
                 <section id="section2feed" className={styles.formSection}>
                     <FeedingSection
@@ -168,7 +199,12 @@ export const CommonEdit = () => {
                     />
                 </section>
                 <section id="section3" className={styles.formSection}>
-                    <HrInfoSection canFullEditing={canFullEditing} denyBadgeEdit={denyBadgeEdit} person={person} />
+                    <HrInfoSection
+                        canFullEditing={canFullEditing}
+                        denyBadgeEdit={denyBadgeEdit}
+                        person={person}
+                        roleSelectProps={roleSelectProps}
+                    />
                 </section>
                 <section id="section4badge" className={styles.formSection}>
                     <BadgeSection

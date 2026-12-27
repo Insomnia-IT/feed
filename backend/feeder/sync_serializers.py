@@ -191,12 +191,14 @@ class ArrivalHistoryDataSerializer(SaveSyncSerializerMixin, serializers.ModelSer
     status = serializers.SlugRelatedField(slug_field="id", queryset=Status.objects.all())
     arrival_transport = serializers.SlugRelatedField(slug_field="id", queryset=Transport.objects.all())
     departure_transport = serializers.SlugRelatedField(slug_field="id", queryset=Transport.objects.all())
+    team = serializers.SlugRelatedField(slug_field="id", queryset=Direction.objects.all(), required=False, allow_null=True)
+    role = serializers.SlugRelatedField(slug_field="id", queryset=VolunteerRole.objects.all(), required=False, allow_null=True)
 
     class Meta:
         model = Arrival
         fields = (
             "id", "deleted", "badge", "status", "arrival_date",
-            "arrival_transport", "departure_date", "departure_transport"
+            "arrival_transport", "departure_date", "departure_transport", "team", "role"
         )
 
     def get_deleted(self, obj):

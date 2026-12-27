@@ -1,31 +1,22 @@
-import { Form, Input, Select } from 'antd';
+import { Form, Input, Select, type SelectProps } from 'antd';
 import { useSelect } from '@refinedev/antd';
 
 import { Rules } from 'components/form';
-import type { AccessRoleEntity, PersonEntity, VolunteerRoleEntity } from 'interfaces';
-import { useVolunteerRoleEdit } from '../../use-volunteer-role-edit';
+import type { AccessRoleEntity, PersonEntity } from 'interfaces';
 
 import styles from '../../common.module.css';
 
 export const HrInfoSection = ({
     canFullEditing,
-    denyBadgeEdit
+    denyBadgeEdit,
+    roleSelectProps
 }: {
     canFullEditing: boolean;
     denyBadgeEdit: boolean;
     person: PersonEntity | null;
+    roleSelectProps: SelectProps;
 }) => {
     const form = Form.useFormInstance();
-
-    const { selectProps: rolesSelectProps } = useSelect<VolunteerRoleEntity>({
-        resource: 'volunteer-roles',
-        optionLabel: 'name',
-        pagination: { mode: 'off' }
-    });
-    const { canEditRole, roleOptions: visibleRoleOptions } = useVolunteerRoleEdit({
-        form,
-        roleOptions: rolesSelectProps.options ?? []
-    });
 
     const { selectProps: accessRoleselectProps } = useSelect<AccessRoleEntity>({
         resource: 'access-roles',
@@ -46,7 +37,7 @@ export const HrInfoSection = ({
             </div>
             <div className={styles.fieldsGrid3}>
                 <Form.Item className={styles.fieldsGrid3Field} label="Роль" name="main_role" rules={Rules.required}>
-                    <Select {...rolesSelectProps} options={visibleRoleOptions} disabled={!canEditRole} />
+                    <Select {...roleSelectProps} />
                 </Form.Item>
                 <Form.Item className={styles.fieldsGrid3Field} label="Право доступа" name="access_role">
                     <Select
