@@ -44,6 +44,9 @@ cd tests
 FEED_APP_HOST=http://localhost:3002 python -m pytest --headed test_regress.py::test_create_new_user
 ```
 
+Для HTTPS-стендов с недействительным или просроченным сертификатом задайте
+`FEED_IGNORE_HTTPS_ERRORS=1`.
+
 test_create_new_user заменяем на свой конкретный тест. При запуске открывается реальный браузер и видно что происходит
 
 Сохранение волонтёра в e2e: `data-testid="volunteer-save-button"` (плавающая кнопка) и

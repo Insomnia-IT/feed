@@ -22,11 +22,13 @@ created_user_name = "Test_name"
 admin_login = "admin"
 admin_password = "Kolombina25"
 API_TIMEOUT = 30
+api_session = requests.Session()
+api_session.verify = os.getenv("FEED_IGNORE_HTTPS_ERRORS") != "1"
 
 
 def get_admin_token() -> str:
     api_url = f"{host}/feedapi/v1"
-    auth_response = requests.post(
+    auth_response = api_session.post(
         f"{api_url}/auth/login/",
         json={"username": admin_login, "password": admin_password},
         timeout=API_TIMEOUT,
@@ -39,7 +41,7 @@ def get_direction_head_case() -> tuple[dict, dict]:
     api_url = f"{host}/feedapi/v1"
     token = get_admin_token()
 
-    volunteers_response = requests.get(
+    volunteers_response = api_session.get(
         f"{api_url}/volunteers/?limit=1000",
         headers={"Authorization": f"Token {token}"},
         timeout=API_TIMEOUT,
@@ -87,7 +89,7 @@ def get_direction_head_target_id() -> int | str:
 
 
 def set_direction_head_block_state(volunteer_id: int | str, is_blocked: bool) -> None:
-    response = requests.patch(
+    response = api_session.patch(
         f"{host}/feedapi/v1/volunteers/{volunteer_id}/",
         headers={"Authorization": f"V-TOKEN {get_direction_head_qr()}"},
         json={"is_blocked": is_blocked},
@@ -101,7 +103,7 @@ def get_direction_head_headers() -> dict[str, str]:
 
 
 def get_volunteer_uuid_for_direction_head(volunteer_id: int | str) -> str:
-    response = requests.get(
+    response = api_session.get(
         f"{host}/feedapi/v1/volunteers/{volunteer_id}/",
         headers=get_direction_head_headers(),
         timeout=API_TIMEOUT,
@@ -115,7 +117,7 @@ def wait_for_direction_head_block_history_actions(volunteer_id: int | str) -> No
     deadline = time.time() + API_TIMEOUT
 
     while time.time() < deadline:
-        response = requests.get(
+        response = api_session.get(
             f"{host}/feedapi/v1/history/",
             headers=get_direction_head_headers(),
             params={"volunteer_uuid": volunteer_uuid, "limit": 100},
@@ -146,7 +148,7 @@ def wait_for_direction_head_block_history_actions(volunteer_id: int | str) -> No
 def get_supervisor_candidates() -> tuple[dict, dict]:
     api_url = f"{host}/feedapi/v1"
     token = get_admin_token()
-    volunteers_response = requests.get(
+    volunteers_response = api_session.get(
         f"{api_url}/volunteers/?limit=1000",
         headers={"Authorization": f"Token {token}"},
         timeout=API_TIMEOUT,
@@ -169,7 +171,7 @@ def get_supervisor_candidates() -> tuple[dict, dict]:
 
 
 def set_volunteer_supervisor(volunteer_id: int | str, supervisor_id: int | str | None) -> None:
-    response = requests.patch(
+    response = api_session.patch(
         f"{host}/feedapi/v1/volunteers/{volunteer_id}/",
         headers={"Authorization": f"Token {get_admin_token()}"},
         json={"supervisor_id": supervisor_id},
@@ -179,7 +181,7 @@ def set_volunteer_supervisor(volunteer_id: int | str, supervisor_id: int | str |
 
 
 def get_volunteer_supervisor_name(volunteer_id: int | str) -> str:
-    response = requests.get(
+    response = api_session.get(
         f"{host}/feedapi/v1/volunteers/{volunteer_id}/",
         headers={"Authorization": f"Token {get_admin_token()}"},
         timeout=API_TIMEOUT,

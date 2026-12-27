@@ -6,6 +6,7 @@ services:
             - tests
         environment:
             FEED_APP_HOST: ${FEED_APP_HOST:-https://feedapp-dev.insomniafest.ru}
+            FEED_IGNORE_HTTPS_ERRORS: ${FEED_IGNORE_HTTPS_ERRORS:-0}
         build:
             context: .
             network: host
